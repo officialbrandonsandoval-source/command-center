@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maximus Command Center</title>
+  <style>
+    :root {
+      --bg: #03060B;
+      --panel: #0B1220;
+      --panel2: #101827;
+      --line: rgba(255,255,255,.105);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --blue: #16A3FF;
+      --amber: #F5A623;
+      --green: #22C55E;
+      --red: #EF4444;
+      --violet: #A855F7;
+      --shadow: 0 24px 80px rgba(0,0,0,.48);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 10% -10%, rgba(22,163,255,.28), transparent 32%),
+        radial-gradient(circle at 90% 0%, rgba(245,166,35,.14), transparent 28%),
+        linear-gradient(180deg, #03060B 0%, #06101C 100%);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 24px;
+    }
+    .wrap { max-width: 1440px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; margin-bottom: 20px; }
+    .eyebrow { color: var(--blue); font-size: 12px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 10px; }
+    h1 { margin: 0; font-size: clamp(34px, 5vw, 66px); letter-spacing: -.06em; line-height: .93; }
+    .sub { margin-top: 12px; color: var(--muted); max-width: 850px; line-height: 1.52; }
+    .top-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .pill, button { border: 1px solid var(--line); background: rgba(255,255,255,.055); color: var(--text); border-radius: 999px; padding: 10px 13px; font-size: 12px; font-weight: 850; }
+    button { cursor: pointer; background: linear-gradient(135deg, var(--blue), #58C7FF); color: #02101C; border: 0; box-shadow: 0 14px 34px rgba(22,163,255,.22); }
+    button.secondary { background: rgba(255,255,255,.06); color: var(--text); border: 1px solid var(--line); box-shadow: none; }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 15px; }
+    .card { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 22px; padding: 18px; background: linear-gradient(180deg, rgba(255,255,255,.058), rgba(255,255,255,.026)); box-shadow: var(--shadow); }
+    .card:before { content:""; position:absolute; inset:0; pointer-events:none; background: linear-gradient(135deg, rgba(255,255,255,.08), transparent 40%); opacity:.7; }
+    .card > * { position: relative; z-index: 1; }
+    .span-2 { grid-column: span 2; } .span-3 { grid-column: span 3; } .span-4 { grid-column: span 4; } .span-5 { grid-column: span 5; } .span-6 { grid-column: span 6; } .span-7 { grid-column: span 7; } .span-8 { grid-column: span 8; } .span-12 { grid-column: span 12; }
+    .label { color: var(--muted); font-size: 11px; font-weight: 900; letter-spacing: .13em; text-transform: uppercase; }
+    .value { font-size: 32px; font-weight: 950; letter-spacing: -.055em; margin-top: 10px; }
+    .note { color: var(--muted); font-size: 12px; margin-top: 7px; line-height: 1.4; }
+    .section { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 14px; }
+    .section h2 { margin:0; font-size: 17px; letter-spacing: -.025em; }
+    .row { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 13px 0; border-top: 1px solid var(--line); }
+    .row:first-of-type { border-top: 0; padding-top: 0; }
+    .name { font-weight: 900; }
+    .detail { color: var(--muted); font-size: 12px; margin-top: 4px; line-height: 1.35; }
+    .badge { padding: 7px 9px; border-radius: 999px; font-size: 11px; font-weight: 950; text-transform: uppercase; letter-spacing: .08em; border: 1px solid var(--line); white-space: nowrap; }
+    .online { color: #BBF7D0; background: rgba(34,197,94,.095); }
+    .watch { color: #FDE68A; background: rgba(245,166,35,.11); }
+    .offline, .attention { color: #FECACA; background: rgba(239,68,68,.11); }
+    .clean { color: #BAE6FD; background: rgba(22,163,255,.11); }
+    .dot { display:inline-block; width:9px; height:9px; border-radius:999px; margin-right:8px; vertical-align:middle; }
+    .dot.online { background:var(--green); box-shadow:0 0 22px rgba(34,197,94,.7); padding:0; border:0; }
+    .dot.watch { background:var(--amber); box-shadow:0 0 22px rgba(245,166,35,.55); padding:0; border:0; }
+    .dot.offline, .dot.attention { background:var(--red); box-shadow:0 0 22px rgba(239,68,68,.6); padding:0; border:0; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    pre { max-height: 360px; overflow: auto; white-space: pre-wrap; color: #CBD5E1; background: rgba(0,0,0,.25); border: 1px solid var(--line); border-radius: 16px; padding: 14px; font-size: 12px; line-height: 1.45; }
+    details { margin-top: 10px; }
+    summary { cursor: pointer; color: var(--blue); font-weight: 850; }
+    .bar { height: 8px; border-radius:999px; background:rgba(255,255,255,.08); overflow:hidden; margin-top: 12px; }
+    .bar div { height:100%; border-radius:999px; background: linear-gradient(90deg, var(--blue), var(--green)); }
+    .footer { color: var(--muted); font-size: 12px; text-align: right; margin: 16px 2px 0; }
+    .loading { opacity: .72; }
+    @media (max-width: 1050px) { .span-2,.span-3,.span-4,.span-5,.span-6,.span-7,.span-8 { grid-column: span 12; } header { flex-direction: column; } .top-actions { justify-content: flex-start; } body { padding: 16px; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="eyebrow">Maximus / Official Command Center v0.1</div>
+        <h1>Everything in one place.</h1>
+        <div class="sub">Live local control surface for Hermes, Maximus, JR gateway, cron jobs, project repos, local ports, model stack, and public production endpoints. This is the foundation. We improve it over time.</div>
+      </div>
+      <div class="top-actions">
+        <div class="pill mono" id="lastUpdated">Loading...</div>
+        <button onclick="loadStatus()">Refresh now</button>
+        <button class="secondary" onclick="toggleRaw()">Raw logs</button>
+      </div>
+    </header>
+
+    <main class="grid" id="app">
+      <section class="card span-12 loading">Loading live service data...</section>
+    </main>
+    <div class="footer">Served from ~/Projects/command-center on http://127.0.0.1:8787</div>
+  </div>
+
+<script>
+const app = document.getElementById('app');
+const lastUpdated = document.getElementById('lastUpdated');
+let latest = null;
+let showRaw = false;
+
+function esc(v) { return String(v ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function badge(status) { return `<span class="badge ${esc(status)}">${esc(status)}</span>`; }
+function dot(status) { return `<span class="dot ${esc(status)}"></span>`; }
+function row(name, detail, status) { return `<div class="row"><div><div class="name">${dot(status)}${esc(name)}</div><div class="detail">${esc(detail)}</div></div>${badge(status)}</div>`; }
+function card(span, inner) { return `<section class="card span-${span}">${inner}</section>`; }
+function metric(label, value, note, status='clean') { return card(3, `<div class="label">${esc(label)}</div><div class="value">${esc(value)}</div><div class="note">${esc(note)}</div><div class="bar"><div style="width:${status === 'attention' ? 100 : status === 'watch' ? 70 : 45}%"></div></div>`); }
+function sectionTitle(title, tag) { return `<div class="section"><h2>${esc(title)}</h2><span class="badge clean">${esc(tag)}</span></div>`; }
+
+function render(data) {
+  latest = data;
+  const s = data.summary;
+  lastUpdated.textContent = `${data.meta.generatedLocal} / ${data.meta.collectMs}ms`;
+  const services = data.services.map(x => row(x.name, x.detail, x.status)).join('');
+  const urls = data.urls.map(x => row(x.name, `${x.url} / HTTP ${x.statusCode || 'n/a'} / ${x.ms}ms`, x.status)).join('');
+  const ports = data.ports.map(x => row(`${x.name} :${x.port}`, `Expected: ${x.expected ? 'yes' : 'observed only'}`, x.status)).join('');
+  const projects = data.projects.map(x => row(x.name, `${x.path} / dirty files: ${x.dirtyFiles}`, x.dirtyFiles > 0 ? 'watch' : x.status)).join('');
+  const cronRows = data.cron.jobs.slice(0, 14).map(j => row(j.name || j.id, `${j.id} / ${j.state} / next ${j.nextRun || 'n/a'} / last ${j.lastStatus || 'n/a'}`, j.state === 'active' && (!j.lastStatus || j.lastStatus === 'ok') ? 'online' : j.lastStatus && j.lastStatus !== 'ok' ? 'offline' : 'watch')).join('');
+  const raw = showRaw ? card(12, `${sectionTitle('Raw Diagnostic Output', 'debug')}<details open><summary>Hermes status</summary><pre>${esc(data.raw.hermesStatus)}</pre></details><details><summary>Processes</summary><pre>${esc(data.raw.processes)}</pre></details><details><summary>Ports</summary><pre>${esc(data.raw.ports)}</pre></details>`) : '';
+
+  // Build DriftGuard panel
+  let dgPanel = '';
+  const dg = data.driftguard;
+  if (dg) {
+    const dgStatus = dg.status.toLowerCase() || 'watch';
+    const dgBg = {'pass':'clean','watch':'watch','warn':'watch','fail':'attention','critical':'attention'}[dgStatus] || 'watch';
+    const dgRows = [];
+    const cs = dg.categoryScores || {};
+    const ist = dg.individualStatuses || {};
+    const catOrder = ['model_routing','context_drift','prompt_identity','tool_execution','cron_drift','system_health'];
+    catOrder.forEach(cat => {
+      const sc = cs[cat] || 0;
+      const st = ist[cat] || 'PASS';
+      const lbl = {'PASS':'online','WATCH':'watch','WARN':'watch','FAIL':'attention','CRITICAL':'attention'}[st] || 'watch';
+      dgRows.push(row(cat.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()), `Score: ${sc}/5 — ${st}`, lbl));
+    });
+    let incidentsHtml = '';
+    if (dg.activeIncidents && dg.activeIncidents.length) {
+      incidentsHtml = '<details open style="margin-top:12px"><summary style="color:var(--amber);font-weight:850;font-size:12px;">Active Incidents (' + dg.activeIncidents.length + ')</summary>';
+      dg.activeIncidents.forEach(inc => {
+        const st = (inc.score || 0) >= 3 ? 'attention' : (inc.score || 0) >= 1 ? 'watch' : 'online';
+        incidentsHtml += row(inc.category.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase()), inc.detail || '', st);
+      });
+      incidentsHtml += '</details>';
+    }
+    const sysSt = dg.systemState || {};
+    const sysRows = [
+      row('Re-run Scan', 'Run drift_scan.sh to refresh', 'clean'),
+    ];
+    dgPanel = card(6, `${sectionTitle('DriftGuard Integrity', `Score ${dg.score}/5 — Last: ${dg.lastScan ? dg.lastScan.split('T')[0] : 'unknown'}`)}${dgRows.join('')}${incidentsHtml}${sysRows.join('')}`);
+  } else {
+    dgPanel = card(6, `${sectionTitle('DriftGuard Integrity', 'No scan data')}${row('Status','No DriftGuard scan found yet. Run drift_scan.sh first.','watch')}</div>`);
+  }
+  const dgMetric = dg ? metric('Agent Integrity', dg.score + '/5', dg.suggestedAction || dg.status || '', dgBg) : metric('Agent Integrity', 'N/A', 'No DriftGuard data', 'watch');
+
+  app.innerHTML = [
+    metric('System Posture', s.posture.toUpperCase(), `${s.criticalOffline} offline / ${s.watchCount} watch`, s.posture),
+    metric('Cron Jobs', `${s.activeCronJobs}/${s.totalCronJobs}`, `${s.pausedCronJobs} paused / failed: ${data.cron.failed}`, data.cron.failed ? 'attention' : 'clean'),
+    metric('Model Route', data.hermes.model, data.hermes.provider, 'clean'),
+    metric('Disk Used', s.diskCapacity, `${data.disk.used || '?'} used / ${data.disk.available || '?'} free`, parseInt(s.diskCapacity) > 85 ? 'attention' : 'clean'),
+    card(6, `${sectionTitle('Core Local Services', 'launchd + ports')}${services}`),
+    card(6, `${sectionTitle('Public Production Endpoints', 'curl verified')}${urls}`),
+    card(6, `${sectionTitle('Watched Ports', 'local machine')}${ports}`),
+    dg,
+    card(12, `${sectionTitle('Hermes Cron Jobs', 'first 14')}${cronRows}`),
+    raw
+  ].join('');
+}
+
+async function loadStatus() {
+  lastUpdated.textContent = 'Refreshing...';
+  try {
+    const res = await fetch('/api/status', { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    render(await res.json());
+  } catch (error) {
+    app.innerHTML = card(12, `<div class="label">Command Center Error</div><div class="value">Cannot load live data</div><div class="note">${esc(error.message || error)}</div>`);
+    lastUpdated.textContent = 'Error';
+  }
+}
+function toggleRaw() { showRaw = !showRaw; if (latest) render(latest); }
+loadStatus();
+setInterval(loadStatus, 30000);
+</script>
+</body>
+</html>
